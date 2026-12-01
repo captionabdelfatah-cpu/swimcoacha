@@ -9,24 +9,7 @@
   "description": "Swimming coach app to manage workouts and swimmers",
   "icons": [
     {
-      {
-  "name": "Swim Coach Pro",
-  "short_name": "SwimCoach",
-  "start_url": "/swimcoacha/",
-  "scope": "/swimcoacha/",
-  "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0284c7",
-  "description": "Swimming coach app to manage workouts and swimmers",
-  "icons": [
-    {
       "src": "https://flaticon.com",
-      "sizes": "512x512",
-      "type": "image/png"
-    }
-  ]
-}
-
       "sizes": "512x512",
       "type": "image/png"
     }
