@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0A2540">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Swim Coach Pro</title>
+<style>
+:root{--bg:#0A2540;--card:#132f4c;--accent:#06b6d4;--pink:#db2777;--green:#16a34a;--red:#dc2626;--amber:#f59e0b;--text:#fff;--muted:#94a3b8}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);color:var(--text);margin:0;padding:0;padding-bottom:75px}
+.top{background:#071b30;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20;border-bottom:1px solid #1e3a5f}
+.top h1{font-size:18px;margin:0;color:var(--accent)}
+.lang-btn{background:var(--accent);color:#071b30;border:0;padding:6px 12px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:13px}
+.page{display:none;padding:12px}
+.page.on{display:block}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:10px 0;border:1px solid #1e3a5f}
+.backbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.back{background:#fff;color:#0A2540;border:0;padding:8px 14px;border-radius:20px;font-weight:bold;cursor:pointer;font-size:14px}
+.backbar h2{margin:0;font-size:17px}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.iconbtn{background:var(--card);color:#fff;border-radius:14px;padding:16px 10px;cursor:pointer;text-align:center;border:1px solid #1e3a5f;width:100%}
+.iconbtn b{font-size:15px;display:block;margin-top:5px}
+.iconbtn span{font-size:20px;font-weight:bold;color:var(--accent)}
+.iconbtn small{color:var(--muted);font-size:11px;display:block;margin-top:3px}
+input,select,textarea{width:100%;padding:10px;margin:5px 0;border:1px solid #334155;border-radius:8px;background:#071b30;color:#fff;font-size:14px}
+.btn{width:100%;padding:12px;border:0;border-radius:10px;font-weight:bold;cursor:pointer;font-size:15px;margin-top:6px;color:#fff}
+.btn-green{background:var(--green)}.btn-blue{background:#2563eb}.btn-pink{background:var(--pink)}.btn-red{background:var(--red)}.btn-amber{background:var(--amber);color:#000}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+td,th{border:1px solid #1e3a5f;padding:7px;text-align:center}
+th{background:#071b30;color:var(--accent)}
+.scroll{overflow-x:auto}
+.live{background:#071b30;border:1px solid var(--accent);padding:10px;border-radius:10px;font-size:13px;margin:8px 0;color:#e0f2fe}
+.sw-item{display:flex;justify-content:space-between;align-items:center;background:#071b30;padding:10px;border-radius:10px;margin:6px 0;border:1px solid #1e3a5f}
+.sw-item.active{border-color:var(--accent);background:#0c2d4d}
+.navbottom{position:fixed;bottom:0;left:0;right:0;background:#071b30;display:flex;justify-content:space-around;padding:6px 0;border-top:1px solid #1e3a5f;z-index:20}
+.navbottom button{font-size:11px;font-weight:bold;background:none;border:0;cursor:pointer;padding:6px 4px;border-radius:8px;color:var(--muted)}
+.navbottom button.on{background:var(--accent);color:#071b30}
+.tbl-in{width:55px;padding:4px;text-align:center;margin:0;font-size:12px}
+@media print{body{background:#fff;color:#000}.top,.navbottom,.backbar,.no-print{display:none!important}.page{display:none!important}#page-daily{display:block!important}.card{background:#fff;color:#000;border:1px solid #ccc}.live{background:#f8fafc;color:#000;border:1px solid #000}}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <div>
+    <h1>🏊 Swim Coach Pro</h1>
+    <small id="topSwimmer" style="color:var(--muted)"></small>
+  </div>
+  <button class="lang-btn" onclick="toggleLang()" id="langBtn">English</button>
+</div>
+
+<!-- HOME -->
+<div id="page-home" class="page on">
+  <div class="card" style="text-align:center">
+    <b id="t-welcome">أهلاً يا كابتن</b>
+    <div class="live" id="homeSummary"></div>
+  </div>
+  <div class="home-grid">
+    <button class="iconbtn" onclick="show('page-swimmers')"><span>SWIMMERS</span><b id="t-m-sw">السباحين</b><small id="t-m-sw-s">ملف لكل سباح</small></button>
+    <button class="iconbtn" onclick="show('page-data')"><span>DATA</span><b id="t-m-dt">بيانات السباح</b><small id="t-m-dt-s">السن - النبض - الحجم</small></button>
+    <button class="iconbtn" onclick="show('page-times')"><span>TIMES</span><b id="t-m-tm">الأزمنة</b><small id="t-m-tm-s">أزمنة السباقات</small></button>
+    <button class="iconbtn" onclick="show('page-zones')"><span style="color:#f87171">HR ZONES</span><b id="t-m-zn">مناطق الشدة</b><small id="t-m-zn-s">النبض والسرعات</small></button>
+    <button class="iconbtn" onclick="show('page-plan')"><span>PLAN</span><b id="t-m-pl">الخطة</b><small id="t-m-pl-s">12 أسبوع</small></button>
+    <button class="iconbtn" onclick="show('page-eval')"><span style="color:#fbbf24">EVAL</span><b id="t-m-ev">التقييم</b><small id="t-m-ev-s">ملاحظات الحصة</small></button>
+    <button class="iconbtn" onclick="show('page-daily')" style="grid-column:span 2;background:var(--pink);border:0">
+      <span style="color:#fff">DAILY WORKOUT</span><b id="t-m-dl">الحصة اليومية + طباعة</b><small style="color:#ffe4e6" id="t-m-dl-s">بناء التمرين والطباعة</small>
+    </button>
+  </div>
+</div>
+
+<!-- SWIMMERS -->
+<div id="page-swimmers" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="swTitle">السباحين</h2></div>
+  <div class="card">
+    <input id="newSwName" placeholder="اسم السباح...">
+    <button class="btn btn-green" onclick="addSwimmer()" data-t="addSw">➕ إضافة سباح</button>
+    <div id="swimmerList" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- DATA -->
+<div id="page-data" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="dtTitle">بيانات السباح</h2></div>
+  <div class="card">
+    <label data-t="age">السن (Age)</label><input id="age" type="number" oninput="saveCurrent()">
+    <label data-t="restHr">نبض الراحة (Rest HR)</label><input id="rest" type="number" oninput="saveCurrent()">
+    <label data-t="maxVol">أقصى حجم أسبوعي بالمتر (Max Volume)</label><input id="maxVol" type="number" oninput="saveCurrent()">
+    <label data-t="sessWk">عدد الحصص في الأسبوع (Sessions/Week)</label><input id="sessMain" type="number" oninput="saveCurrent()">
+    <div class="live" id="hrCalc"></div>
+  </div>
+</div>
+
+<!-- TIMES -->
+<div id="page-times" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="tmTitle">الأزمنة القياسية (بالثانية)</h2></div>
+  <div class="card">
+    <label>50m Free</label><input id="f50" type="number" step="0.01" oninput="saveCurrent()">
+    <label>100m Free</label><input id="f100" type="number" step="0.01" oninput="saveCurrent()">
+    <label>50m Back</label><input id="b50" type="number" step="0.01" oninput="saveCurrent()">
+    <label>50m Breast</label><input id="br50" type="number" step="0.01" oninput="saveCurrent()">
+    <label>50m Fly</label><input id="fly50" type="number" step="0.01" oninput="saveCurrent()">
+    <label>100m IM</label><input id="im100" type="number" step="0.01" oninput="saveCurrent()">
+  </div>
+</div>
+
+<!-- ZONES -->
+<div id="page-zones" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="znTitle">مناطق النبض والشدة (مباشر من Max HR)</h2></div>
+  <div class="card">
+    <label data-t="selStroke">اختر نوع السباحة لحساب الأزمنة:</label>
+    <select id="zoneStroke" onchange="renderZones()">
+      <option value="f50">50m Free (حرة)</option>
+      <option value="b50">50m Back (ظهر)</option>
+      <option value="br50">50m Breast (صدر)</option>
+      <option value="fly50">50m Fly (فراشة)</option>
+      <option value="f100">100m Free (حرة 100م)</option>
+      <option value="im100">100m IM (متنوع 100م)</option>
+    </select>
+    <div class="live" id="zoneInfo"></div>
+    <div class="scroll"><table><thead><tr><th>Zone</th><th>% MaxHR</th><th>Target HR</th><th>Target Time</th></tr></thead><tbody id="zoneTable"></tbody></table></div>
+  </div>
+</div>
+
+<!-- PLAN -->
+<div id="page-plan" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="plTitle">خطة 12 أسبوع</h2></div>
+  <div class="card">
+    <button class="btn btn-amber no-print" onclick="resetPlan()" data-t="rstPlan">🔄 استعادة النسب الافتراضية</button>
+    <div class="scroll" style="margin-top:8px"><table><thead><tr><th>Wk</th><th>Phase</th><th>% Vol</th><th>Weekly (m)</th><th>Sess</th><th>Avg/Sess</th></tr></thead><tbody id="planTable"></tbody></table></div>
+  </div>
+</div>
+
+<!-- DAILY -->
+<div id="page-daily" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="dlTitle">الحصة اليومية</h2></div>
+  <div class="card">
+    <div class="live" id="dailyHeader"></div>
+    <label data-t="warm">الإحماء (Warm-up)</label><textarea id="wWarm" rows="2" oninput="saveCurrent()"></textarea>
+    <label data-t="mainSet">المجموعة الأساسية (Main Set)</label><textarea id="wMain" rows="3" oninput="saveCurrent()"></textarea>
+    <label data-t="speedSet">السرعات / التكنيك (Speed / Drills)</label><textarea id="wSpeed" rows="2" oninput="saveCurrent()"></textarea>
+    <label data-t="cool">التهدئة (Cool-down)</label><textarea id="wCool" rows="2" oninput="saveCurrent()"></textarea>
+    <button class="btn btn-pink no-print" onclick="window.print()" data-t="printBtn">🖨️ طباعة الحصة اليومية</button>
+  </div>
+</div>
+
+<!-- EVAL -->
+<div id="page-eval" class="page">
+  <div class="backbar"><button class="back" onclick="show('page-home')" data-t="back">رجوع</button><h2 data-t="evTitle">تقييم السباح</h2></div>
+   <div class="card">
+    <select id="evalRate">
+      <option value="⭐⭐⭐⭐⭐ ممتاز">⭐⭐⭐⭐⭐ ممتاز (Excellent)</option>
+      <option value="⭐⭐⭐⭐ جيد جداً">⭐⭐⭐⭐ جيد جداً (Very Good)</option>
+      <option value="⭐⭐⭐ جيد">⭐⭐⭐ جيد (Good)</option>
+      <option value="⭐⭐ يحتاج تركيز">⭐⭐ يحتاج تركيز (Needs Focus)</option>
+    </select>
+    <textarea id="evalNote" rows="2" placeholder="ملاحظات المدرب..."></textarea>
+    <button class="btn btn-green" onclick="addEval()" data-t="saveEval">💾 حفظ التقييم</button>
+    <div id="evalList" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<div id="lockScreen" style="position:fixed;inset:0;background:#071b30;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center">
+  <div style="background:#132f4c;padding:24px;border-radius:16px;width:100%;max-width:360px;border:1px solid #1e3a5f">
+    <h2 style="margin-top:0;color:#06b6d4">🔒 Swim Coach Pro</h2>
+    <p id="lockMsg" style="color:#cbd5e1;font-size:14px;line-height:1.6">هذا التطبيق مفعّل باشتراك لمدة 12 أسبوع.<br>أرسل كود الجهاز التالي للكابتن للحصول على كود التفعيل:</p>
+    <div style="background:#071b30;padding:12px;border-radius:10px;margin:10px 0;font-size:20px;font-weight:bold;color:#22c55e" id="devCodeBox"></div>
+    <button onclick="copyDevCode()" style="background:#334155;color:#fff;border:0;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;margin-bottom:10px">📋 نسخ كود الجهاز</button>
+    <input id="actInput" placeholder="أدخل كود التفعيل هنا..." style="text-align:center;font-size:16px">
+    <button class="btn btn-blue" onclick="checkActivation()">🔓 تفعيل الاشتراك (12 أسبوع)</button>
+    <p id="actErr" style="color:#ef4444;font-size:13px;margin-top:8px"></p>
+  </div>
+</div>
+
+<div class="navbottom no-print">
+  <button onclick="show('page-home')" id="nb-home" class="on">Home</button>
+  <button onclick="show('page-swimmers')" id="nb-swimmers">Swimmers</button>
+  <button onclick="show('page-zones')" id="nb-zones">Zones</button>
+  <button onclick="show('page-plan')" id="nb-plan">Plan</button>
+  <button onclick="show('page-daily')" id="nb-daily">Daily</button>
+</div>
+<script>
+const DEFAULT_PCT = new Array(60,70,80,65,85,95,100,90,80,65,50,35);
+const PHASES_AR = new Array("إعداد عام","إعداد عام","إعداد عام","استشفاء","إعداد خاص","إعداد خاص","ذروة الحمل","ما قبل المنافسات","ما قبل المنافسات","تهدئة","تهدئة","البطولة");
+const PHASES_EN = new Array("General Prep","General Prep","General Prep","Recovery","Specific Prep","Specific Prep","Peak Load","Pre-Comp","Pre-Comp","Taper","Taper","Competition");
+
+var lang = localStorage.getItem('scp_lang') || 'ar';
+var swimmers = JSON.parse(localStorage.getItem('scp_tech_sw') || '[]');
+var curIdx = parseInt(localStorage.getItem('scp_tech_idx') || '0');
+
+if(swimmers.length == 0){
+  swimmers.push(newSwimmerObj("سباح تجريبي"));
+  saveAll();
+}
+if(curIdx >= swimmers.length) curIdx = 0;
+
+function newSwimmerObj(n){
+  return {
+    name:n, age:14, rest:70, maxVol:24000, sess:6,
+    f50:32, f100:70, b50:38, br50:42, fly50:36, im100:82,
+    planPct:DEFAULT_PCT.slice(), planSess:[6,6,6,6,6,6,6,6,6,6,6,6],
+    warm:"400m Choice + 4x50m Drills", main:"8x100m Free @ EN1",
+    speed:"4x25m Sprint @ SP2", cool:"200m Easy", evals:[]
+  };
+}
+
+function saveAll(){
+  localStorage.setItem('scp_tech_sw', JSON.stringify(swimmers));
+  localStorage.setItem('scp_tech_idx', curIdx.toString());
+}
+
+function show(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('on');});
+  document.getElementById(id).classList.add('on');
+  document.querySelectorAll('.navbottom button').forEach(function(b){b.classList.remove('on');});
+  var nb = document.getElementById('nb-' + id.replace('page-',''));
+  if(nb) nb.classList.add('on');
+  refreshUI();
+}
+
+function toggleLang(){
+  lang = (lang == 'ar') ? 'en' : 'ar';
+  localStorage.setItem('scp_lang', lang);
+  applyLang();
+  refreshUI();
+}
+
+var DICT = {
+  ar:{back:"رجوع",swTitle:"السباحين",addSw:"إضافة سباح",dtTitle:"بيانات السباح",age:"السن",restHr:"نبض الراحة",maxVol:"أقصى حجم أسبوعي",sessWk:"عدد الحصص",tmTitle:"الأزمنة القياسية",znTitle:"مناطق النبض والشدة",selStroke:"اختر نوع السباحة:",plTitle:"خطة 12 أسبوع",rstPlan:"استعادة النسب",dlTitle:"الحصة اليومية",warm:"الإحماء",mainSet:"المجموعة الأساسية",speedSet:"السرعات",cool:"التهدئة",printBtn:"طباعة الحصة",evTitle:"تقييم السباح",saveEval:"حفظ التقييم"},
+  en:{back:"Back",swTitle:"Swimmers",addSw:"Add Swimmer",dtTitle:"Swimmer Data",age:"Age",restHr:"Rest HR",maxVol:"Max Volume",sessWk:"Sessions/Week",tmTitle:"Best Times",znTitle:"HR & Pace Zones",selStroke:"Select Stroke:",plTitle:"12-Week Plan",rstPlan:"Reset %",dlTitle:"Daily Workout",warm:"Warm-up",mainSet:"Main Set",speedSet:"Speed/Drills",cool:"Cool-down",printBtn:"Print Workout",evTitle:"Evaluation",saveEval:"Save Evaluation"}
+};
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang == 'ar') ? 'rtl' : 'ltr';
+  document.getElementById('langBtn').innerText = (lang == 'ar') ? 'English' : 'عربي';
+  document.querySelectorAll('[data-t]').forEach(function(el){
+    var k = el.getAttribute('data-t');
+    if(DICT[lang][k]) el.innerText = DICT[lang][k];
+  });
+  document.getElementById('t-welcome').innerText = (lang=='ar') ? 'أهلاً يا كابتن' : 'Welcome Coach';
+  document.getElementById('t-m-sw').innerText = (lang=='ar') ? 'السباحين' : 'Swimmers';
+  document.getElementById('t-m-dt').innerText = (lang=='ar') ? 'بيانات السباح' : 'Swimmer Data';
+  document.getElementById('t-m-tm').innerText = (lang=='ar') ? 'الأزمنة' : 'Best Times';
+  document.getElementById('t-m-zn').innerText = (lang=='ar') ? 'مناطق الشدة' : 'HR Zones';
+  document.getElementById('t-m-pl').innerText = (lang=='ar') ? 'الخطة' : '12-Week Plan';
+  document.getElementById('t-m-ev').innerText = (lang=='ar') ? 'التقييم' : 'Evaluation';
+  document.getElementById('t-m-dl').innerText = (lang=='ar') ? 'الحصة اليومية + طباعة' : 'Daily Workout + Print';
+}
+
+function addSwimmer(){
+  var n = document.getElementById('newSwName').value.trim();
+  if(!n) return;
+  swimmers.push(newSwimmerObj(n));
+  curIdx = swimmers.length - 1;
+  document.getElementById('newSwName').value = '';
+  saveAll(); refreshUI();
+}
+
+function selectSwimmer(i){ curIdx = i; saveAll(); refreshUI(); }
+
+function delSwimmer(i){
+  if(swimmers.length <= 1) return;
+  swimmers.splice(i,1);
+  if(curIdx >= swimmers.length) curIdx = 0;
+  saveAll(); refreshUI();
+}
+
+function saveCurrent(){
+  var s = swimmers[curIdx];
+  s.age = parseFloat(document.getElementById('age').value) || 14;
+  s.rest = parseFloat(document.getElementById('rest').value) || 70;
+  s.maxVol = parseFloat(document.getElementById('maxVol').value) || 20000;
+  var ns = parseInt(document.getElementById('sessMain').value) || 6;
+  if(s.sess != ns){ s.sess = ns; s.planSess = [ns,ns,ns,ns,ns,ns,ns,ns,ns,ns,ns,ns]; }
+  s.f50 = parseFloat(document.getElementById('f50').value) || 35;
+  s.f100 = parseFloat(document.getElementById('f100').value) || 75;
+  s.b50 = parseFloat(document.getElementById('b50').value) || 40;
+  s.br50 = parseFloat(document.getElementById('br50').value) || 45;
+  s.fly50 = parseFloat(document.getElementById('fly50').value) || 38;
+  s.im100 = parseFloat(document.getElementById('im100').value) || 85;
+  s.warm = document.getElementById('wWarm').value;
+  s.main = document.getElementById('wMain').value;
+  s.speed = document.getElementById('wSpeed').value;
+  s.cool = document.getElementById('wCool').value;
+  saveAll(); updateCalculations();
+}
+
+function fmtTime(sec){
+  if(sec < 60) return sec.toFixed(2) + "s";
+  var m = Math.floor(sec / 60);
+  var rem = (sec % 60).toFixed(2);
+  if(rem.length < 5) rem = "0" + rem;
+  return m + ":" + rem;
+}
+
+function updateCalculations(){
+  var s = swimmers[curIdx];
+  var maxHR = 220 - s.age;
+  document.getElementById('topSwimmer').innerText = s.name;
+  document.getElementById('homeSummary').innerHTML = "<b>" + s.name + "</b> | Max HR: <b>" + maxHR + " bpm</b><br>Max Vol: <b>" + s.maxVol + "m</b> (" + s.sess + " sess)";
+  document.getElementById('hrCalc').innerHTML = "Max HR = <b>" + maxHR + " bpm</b> | Avg Session = <b>" + Math.round(s.maxVol/s.sess) + "m</b>";
+  document.getElementById('dailyHeader').innerHTML = "<b>" + s.name + "</b> | Max HR: " + maxHR + " bpm | 50m Free: " + s.f50 + "s";
+  renderZones(); renderPlan();
+}
+
+function renderZones(){
+  var s = swimmers[curIdx];
+  var maxHR = 220 - s.age;
+  var sk = document.getElementById('zoneStroke').value;
+  var bt = s[sk] || 35;
+  document.getElementById('zoneInfo').innerHTML = "Max HR: <b>" + maxHR + " bpm</b> | Best: <b>" + fmtTime(bt) + "</b>";
+  var zList = [
+    {n:"W.P",p:0.55,f:1.35},{n:"EN1",p:0.68,f:1.22},{n:"EN2",p:0.80,f:1.14},
+    {n:"EN3",p:0.88,f:1.08},{n:"SP1",p:0.94,f:1.04},{n:"SP2",p:0.98,f:1.01}
+  ];
+  var html = "";
+  for(var i=0;i<zList.length;i++){
+    var z = zList[i];
+    html += "<tr><td><b>"+z.n+"</b></td><td>"+Math.round(z.p*100)+"%</td><td><b>"+Math.round(maxHR*z.p)+"</b></td><td><b>"+fmtTime(bt*z.f)+"</b></td></tr>";
+  }
+  document.getElementById('zoneTable').innerHTML = html;
+}
+
+function renderPlan(){
+  var s = swimmers[curIdx];
+  var ph = (lang=='ar') ? PHASES_AR : PHASES_EN;
+  var html = "";
+  for(var i=0;i<12;i++){
+    var pct = s.planPct[i];
+    var wv = Math.round((s.maxVol * pct)/100);
+    var ss = s.planSess[i] || s.sess;
+    html += "<tr><td><b>W"+(i+1)+"</b></td><td>"+ph[i]+"</td><td><input class='tbl-in' type='number' value='"+pct+"' onchange='updPlan("+i+",1,this.value)'>%</td><td><b>"+wv+"m</b></td><td><input class='tbl-in' type='number' value='"+ss+"' onchange='updPlan("+i+",2,this.value)'></td><td><b>"+Math.round(wv/ss)+"m</b></td></tr>";
+  }
+  document.getElementById('planTable').innerHTML = html;
+}
+
+function updPlan(i, t, v){
+  var s = swimmers[curIdx];
+  if(t==1) s.planPct[i] = parseFloat(v) || 0;
+  if(t==2) s.planSess[i] = parseInt(v) || 1;
+  saveAll(); renderPlan();
+}
+
+function resetPlan(){
+  var s = swimmers[curIdx];
+  s.planPct = DEFAULT_PCT.slice();
+  s.planSess = [s.sess,s.sess,s.sess,s.sess,s.sess,s.sess,s.sess,s.sess,s.sess,s.sess,s.sess,s.sess];
+  saveAll(); renderPlan();
+}
+
+function addEval(){
+  var s = swimmers[curIdx];
+  var r = document.getElementById('evalRate').value;
+  var n = document.getElementById('evalNote').value.trim();
+  s.evals.unshift({d:new Date().toLocaleDateString(), r:r, n:n});
+  document.getElementById('evalNote').value = '';
+  saveAll(); renderEvals();
+}
+
+function renderEvals(){
+  var s = swimmers[curIdx];
+  var html = "";
+  for(var i=0;i<s.evals.length;i++){
+    var e = s.evals[i];
+    html += "<div class='live'><b>"+e.d+" - "+e.r+"</b><br><small>"+e.n+"</small></div>";
+  }
+  document.getElementById('evalList').innerHTML = html;
+}
+
+function refreshUI(){
+  var s = swimmers[curIdx];
+  document.getElementById('age').value = s.age;
+  document.getElementById('rest').value = s.rest;
+  document.getElementById('maxVol').value = s.maxVol;
+  document.getElementById('sessMain').value = s.sess;
+  document.getElementById('f50').value = s.f50;
+  document.getElementById('f100').value = s.f100;
+  document.getElementById('b50').value = s.b50;
+  document.getElementById('br50').value = s.br50;
+  document.getElementById('fly50').value = s.fly50;
+  document.getElementById('im100').value = s.im100;
+  document.getElementById('wWarm').value = s.warm;
+  document.getElementById('wMain').value = s.main;
+  document.getElementById('wSpeed').value = s.speed;
+  document.getElementById('wCool').value = s.cool;
+  var html = "";
+  for(var i=0;i<swimmers.length;i++){
+    var cls = (i==curIdx) ? "sw-item active" : "sw-item";
+    html += "<div class='"+cls+"'><span onclick='selectSwimmer("+i+")' style='cursor:pointer;flex:1'><b>"+swimmers[i].name+"</b></span><button onclick='delSwimmer("+i+")' style='background:#dc2626;color:#fff;border:0;padding:5px 10px;border-radius:6px'>X</button></div>";
+  }
+  document.getElementById('swimmerList').innerHTML = html;
+  updateCalculations(); renderEvals();
+}
+
+applyLang(); refreshUI();
+
+(function(){
+  var SECRET = "CAPTAIN_ABDELFATTAH_2026";
+  var DAYS = 84;
+  var devId = localStorage.getItem('scp_dev_id');
+  if(!devId){
+    devId = Math.floor(100000 + Math.random() * 900000).toString();
+    localStorage.setItem('scp_dev_id', devId);
+  }
+  var round = parseInt(localStorage.getItem('scp_round') || '1');
+  var expTime = parseInt(localStorage.getItem('scp_exp') || '0');
+  var lastSeen = parseInt(localStorage.getItem('scp_last') || '0');
+  var now = Date.now();
+
+  function genExpectedKey(id, r){
+    var str = id + "-" + r + "-" + SECRET;
+    var hash = 0;
+    for(var i=0; i<str.length; i++){
+      hash = ((hash << 5) - hash) + str.charCodeAt(i);
+      hash |= 0;
+    }
+    return "PRO-" + Math.abs(hash).toString(36).toUpperCase().slice(0,6);
+  }
+
+  document.getElementById('devCodeBox').innerText = devId + " - دورة " + round;
+
+  window.copyDevCode = function(){
+    navigator.clipboard.writeText(devId + " - دورة " + round);
+    alert("تم نسخ كود الجهاز: " + devId);
+  };
+
+  if(expTime > now && now >= (lastSeen - 3600000)){
+    localStorage.setItem('scp_last', now.toString());
+    document.getElementById('lockScreen').style.display = 'none';
+  }
+
+  window.checkActivation = function(){
+    var entered = document.getElementById('actInput').value.trim().toUpperCase();
+    var expected = genExpectedKey(devId, round);
+    if(entered == expected){
+      var newExp = Date.now() + (DAYS * 24 * 60 * 60 * 1000);
+      localStorage.setItem('scp_exp', newExp.toString());
+      localStorage.setItem('scp_last', Date.now().toString());
+      localStorage.setItem('scp_round', (round + 1).toString());
+      alert("تم التفعيل بنجاح لمدة 12 أسبوع!");
+      document.getElementById('lockScreen').style.display = 'none';
+    } else {
+      document.getElementById('actErr').innerText = "كود التفعيل غير صحيح!";
+    }
+  };
+})();
+</script> 
+<script>
+(function(){
+  var old=document.getElementById("lockScreen");if(old)old.remove();
+
+  /* 1. إنشاء صفحة توزيعة أيام الأسبوع (page-dist) */
+  if(!document.getElementById("page-dist")){
+    var dp=document.createElement("div");
+    dp.id="page-dist";dp.className="page";
+    dp.innerHTML=
+      '<div class="backbar"><button type="button" class="back" onclick="show(\'page-home\')">رجوع</button><h2>توزيعة أيام الأسبوع</h2></div>'+
+      '<div class="card">'+
+        '<div class="live" id="distSummary">اختر السباح وحجم الأسبوع لتوزيع المسافات على الأيام</div>'+
+        '<div style="display:flex;gap:6px;margin-bottom:8px">'+
+          '<button type="button" id="btnEqDist" class="btn btn-amber" style="margin:0;padding:8px;font-size:12px">⚖️ توزيع متساوي</button>'+
+          '<button type="button" id="btnWaveDist" class="btn btn-blue" style="margin:0;padding:8px;font-size:12px">🌊 توزيع متدرج (حمل/استشفاء)</button>'+
+        '</div>'+
+        '<div class="scroll"><table><thead><tr><th>اليوم</th><th>الهدف / التركيز</th><th>النسبة %</th><th>المسافة (م)</th><th>فتح الحصة</th></tr></thead><tbody id="distTable"></tbody></table></div>'+
+        '<div id="distTotalBox" class="live" style="margin-top:8px;text-align:center"></div>'+
+      '</div>';
+    document.body.appendChild(dp);
+  }
+
+  /* 2. تحديث مسار أزرار (التالي) ليمر بتوزيعة أيام الأسبوع قبل الحصة اليومية */
+  var st=[
+    {p:"page-swimmers",n:"page-data",t:"التالي: بيانات السباح ⬅"},
+    {p:"page-data",n:"page-times",t:"التالي: الأزمنة القياسية ⬅"},
+    {p:"page-times",n:"page-zones",t:"التالي: مناطق الشدة ⬅"},
+    {p:"page-zones",n:"page-plan",t:"التالي: خطة 12 أسبوع ⬅"},
+    {p:"page-plan",n:"page-dist",t:"التالي: توزيعة أيام الأسبوع ⬅"},
+    {p:"page-dist",n:"page-daily",t:"التالي: الحصة اليومية ⬅"},
+    {p:"page-daily",n:"page-eval",t:"التالي: تقييم السباح ⬅"}
+  ];
+  st.forEach(function(s){
+    var el=document.getElementById(s.p);
+    if(el){
+      var b=document.createElement("button");
+      b.type="button";b.className="btn btn-blue no-print";
+      b.style.cssText="width:100%;padding:13px;border:0;border-radius:12px;background:#0284c7;color:#fff;font-weight:bold;font-size:15px;margin-top:12px;cursor:pointer";
+      b.textContent=s.t;
+      b.onclick=function(){
+        if(s.n==="page-dist")renderDistPage();
+        if(typeof show==="function"){show(s.n);window.scrollTo(0,0);}
+      };
+      el.appendChild(b);
+    }
+  });
+
+  /* 3. دوال حساب وحفظ توزيعة الأسبوع */
+  var FOCUS_OPTS=["تحمل هوائي (EN1)","عتبة لاكتيكية (EN2)","سرعات (SP1/SP2)","تكنيك ومهارات","تحمل سرعة (EN3)","استشفاء (W.P)"];
+  function getDistData(){
+    var swName=(document.getElementById("topSwimmer")?document.getElementById("topSwimmer").textContent:"default").trim();
+    var key="scp_dist_"+swName;
+    var saved=null;
+    try{saved=JSON.parse(localStorage.getItem(key));}catch(e){}
+    if(!saved||!Array.isArray(saved.pct)||saved.pct.length!==6){
+      saved={pct:[18,20,14,20,16,12],focus:["تحمل هوائي (EN1)","عتبة لاكتيكية (EN2)","تكنيك ومهارات","تحمل سرعة (EN3)","سرعات (SP1/SP2)","استشفاء (W.P)"]};
+    }
+    return {key:key,data:saved};
+  }
+
+  function getWeeklyMeters(){
+    var maxV=parseFloat((document.getElementById("maxVol")||{}).value)||24000;
+    var sumTxt=(document.getElementById("homeSummary")||{}).innerText||"";
+    var m=sumTxt.match(/(\d{3,6})\s*m/i);
+    if(m)return parseInt(m[1],10);
+    return maxV;
+  }
+
+  function renderDistPage(){
+    var obj=getDistData(),d=obj.data,wkVol=getWeeklyMeters();
+    var tb=document.getElementById("distTable");
+    if(!tb)return;
+    tb.innerHTML="";
+    var totPct=0,totM=0;
+    for(var i=0;i<6;i++){
+      var p=parseFloat(d.pct[i])||0;
+      var meters=Math.round(wkVol*(p/100));
+      totPct+=p;totM+=meters;
+      var opts="";
+      FOCUS_OPTS.forEach(function(f){opts+='<option value="'+f+'"'+(d.focus[i]===f?' selected':'')+'>'+f+'</option>';});
+      var tr=document.createElement("tr");
+      tr.innerHTML=
+        '<td><b>يوم '+(i+1)+'</b></td>'+
+        '<td><select data-i="'+i+'" class="dfoc" style="padding:5px;font-size:12px;margin:0">'+opts+'</select></td>'+
+        '<td><input type="number" data-i="'+i+'" class="dpct" value="'+p+'" style="width:55px;padding:5px;text-align:center;margin:0"></td>'+
+        '<td><b>'+meters.toLocaleString()+' م</b></td>'+
+        '<td><button type="button" data-i="'+i+'" class="dgo" style="background:#db2777;color:#fff;border:0;padding:6px 10px;border-radius:8px;font-weight:bold;font-size:11px;cursor:pointer">الحصة ⬅</button></td>';
+      tb.appendChild(tr);
+    }
+    document.getElementById("distSummary").innerHTML='إجمالي حجم الأسبوع المستهدف: <b>'+wkVol.toLocaleString()+' متر</b>';
+    var ok=(Math.round(totPct)===100);
+    document.getElementById("distTotalBox").innerHTML=
+      'المجموع الموزع: <b style="color:'+(ok?'#22c55e':'#f59e0b')+'">'+Math.round(totPct)+'% ('+totM.toLocaleString()+' متر)</b>'+
+      (ok?' ✅ التوزيعة مكتملة':' ⚠️ يفضل أن يكون المجموع 100%');
+
+    tb.querySelectorAll(".dpct").forEach(function(inp){
+      inp.onchange=function(){
+        var idx=parseInt(this.getAttribute("data-i"),10);
+        d.pct[idx]=parseFloat(this.value)||0;
+        localStorage.setItem(obj.key,JSON.stringify(d));
+        renderDistPage();
+      };
+    });
+    tb.querySelectorAll(".dfoc").forEach(function(sel){
+      sel.onchange=function(){
+        var idx=parseInt(this.getAttribute("data-i"),10);
+        d.focus[idx]=this.value;
+        localStorage.setItem(obj.key,JSON.stringify(d));
+      };
+    });
+    tb.querySelectorAll(".dgo").forEach(function(btn){
+      btn.onclick=function(){
+        var idx=parseInt(this.getAttribute("data-i"),10);
+        var meters=Math.round(wkVol*((parseFloat(d.pct[idx])||0)/100));
+        if(typeof show==="function")show("page-daily");
+        var dh=document.getElementById("dailyHeader");
+        if(dh)dh.innerHTML='<b>اليوم '+(idx+1)+'</b> • التركيز: <b>'+d.focus[idx]+'</b> • المسافة المستهدفة: <b>'+meters.toLocaleString()+' متر</b>';
+        window.scrollTo(0,0);
+      };
+    });
+  }
+
+  document.getElementById("btnEqDist").onclick=function(){
+    var obj=getDistData();
+    obj.data.pct=[17,17,17,17,16,16];
+    localStorage.setItem(obj.key,JSON.stringify(obj.data));
+    renderDistPage();
+  };
+  document.getElementById("btnWaveDist").onclick=function(){
+    var obj=getDistData();
+    obj.data.pct=[18,22,12,20,16,12];
+    localStorage.setItem(obj.key,JSON.stringify(obj.data));
+    renderDistPage();
+  };
+
+  /* 4. نظام القفل وتوليد كود التفعيل */
+  var SEC="COACH-MASTER-2026";
+  function dev(){var d=localStorage.getItem("scp_d9");if(!d){d="SCP-"+Math.floor(100000+Math.random()*900000);localStorage.setItem("scp_d9",d);}return d;}
+  function act(d){var s=d.trim().toUpperCase()+"|"+SEC,h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}var x=(h>>>0).toString(16).toUpperCase().padStart(8,"0");return"ACT-"+x.slice(0,4)+"-"+x.slice(4,8);}
+  var bx=document.createElement("div");
+  bx.style.cssText="position:fixed;inset:0;background:#071b30;z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center";
+  bx.innerHTML='<div style="background:#132f4c;padding:22px;border-radius:16px;width:100%;max-width:360px;border:1px solid #1e3a5f;color:#fff"><h2 id="lt" style="margin-top:0;color:#06b6d4;cursor:pointer">🔒 Swim Coach Pro</h2><p style="font-size:13px;color:#cbd5e1">اشتراك 12 أسبوع - كود جهازك:</p><div id="dc" style="background:#071b30;padding:10px;border-radius:10px;margin:8px 0;font-size:20px;font-weight:bold;color:#22c55e;font-family:monospace"></div><button type="button" id="cp" style="background:#334155;color:#fff;border:0;padding:7px 12px;border-radius:8px;font-size:12px">📋 نسخ الكود</button><input id="ai" placeholder="كود التفعيل (ACT-...)" style="width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#071b30;color:#fff;text-align:center;margin:8px 0"><button type="button" id="ba" style="width:100%;padding:11px;border:0;border-radius:10px;background:#2563eb;color:#fff;font-weight:bold">🔓 تفعيل الاشتراك</button><p id="ae" style="color:#ef4444;font-size:12px;margin-top:6px"></p><div id="cb" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #334155"><input id="gd" placeholder="كود الجهاز (SCP-...)" style="width:100%;padding:8px;border-radius:8px;background:#071b30;color:#fff;border:1px solid #334155;margin:4px 0"><input id="gs" type="password" placeholder="كلمة سر الكابتن" style="width:100%;padding:8px;border-radius:8px;background:#071b30;color:#fff;border:1px solid #334155;margin:4px 0"><button type="button" id="bg" style="width:100%;padding:9px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:bold">⚡ توليد الكود</button><div id="go" style="margin-top:6px;font-family:monospace;font-weight:bold;color:#22c55e"></div></div></div>';
+  document.body.appendChild(bx);
+  document.getElementById("dc").textContent=dev();
+  if(Date.now()<parseInt(localStorage.getItem("scp_e9")||"0",10))bx.style.display="none";
+  document.getElementById("cp").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(dev()).catch(function(){});document.getElementById("ae").textContent="تم النسخ: "+dev();};
+  document.getElementById("ba").onclick=function(){if(document.getElementById("ai").value.trim().toUpperCase()===act(dev())){localStorage.setItem("scp_e9",String(Date.now()+84*86400000));bx.style.display="none";}else{document.getElementById("ae").textContent="كود غير صحيح";}};
+  var tp=0;document.getElementById("lt").onclick=function(){tp++;if(tp>=4){var c=document.getElementById("cb");c.style.display=c.style.display==="none"?"block":"none";document.getElementById("gd").value=dev();tp=0;}};
+  document.getElementById("bg").onclick=function(){var p=document.getElementById("gs").value.trim(),d=document.getElementById("gd").value.trim(),o=document.getElementById("go");if(p!==SEC){o.textContent="كلمة السر خطأ";return;}o.textContent="الكود: "+act(d);};
+})();
+</script>
+<script>
+(function(){
+  var dp=document.getElementById("page-daily");if(!dp)return;
+  var cd=dp.querySelector(".card")||dp,bx=document.createElement("div");
+  bx.style.cssText="background:#071b30;border:1px solid #06b6d4;border-radius:12px;padding:12px;margin:10px 0;color:#fff";
+  bx.innerHTML='<b style="color:#06b6d4;font-size:14px">⚡ المجموعات + الزمن + الراحة + النبض</b><select id="dsSel" style="width:100%;padding:8px;border-radius:8px;background:#132f4c;color:#fff;border:1px solid #334155;margin:6px 0;font-weight:bold"><option value="f50">50m Free (حرة 50م)</option><option value="f100">100m Free (حرة 100م)</option><option value="b50">50m Back (ظهر 50م)</option><option value="br50">50m Breast (صدر 50م)</option><option value="fly50">50m Fly (فراشة 50م)</option><option value="im100">100m IM (متنوع 100م)</option></select><div id="dsLst"></div><button type="button" id="dsAdd" class="btn btn-green no-print" style="padding:8px;font-size:13px">➕ إضافة مجموعة</button><div id="dsTot" class="live" style="margin-top:8px;text-align:center"></div>';
+  var hd=document.getElementById("dailyHeader");if(hd&&hd.parentNode===cd)hd.insertAdjacentElement("afterend",bx);else cd.insertBefore(bx,cd.firstChild);
+  var Z={WP:{n:"إحماء",a:.55,b:.65,m:1.35,r:"10-15ث"},EN1:{n:"تحمل هوائي",a:.65,b:.75,m:1.22,r:"15-20ث"},EN2:{n:"عتبة",a:.75,b:.82,m:1.14,r:"20-30ث"},EN3:{n:"VO2",a:.82,b:.88,m:1.08,r:"30-45ث"},SP1:{n:"تحمل سرعة",a:.88,b:.93,m:1.03,r:"45-60ث"},SP2:{n:"سرعة قصوى",a:.93,b:.97,m:1,r:"60-90ث"}};
+  var cur={st:"f50",s:[{t:"إحماء",r:4,d:100,z:"WP"},{t:"أساسي",r:8,d:100,z:"EN1"},{t:"سرعات",r:6,d:50,z:"SP1"},{t:"تهدئة",r:2,d:100,z:"WP"}]};
+  function fmt(x){var m=Math.floor(x/60),s=(x%60).toFixed(1).padStart(4,"0");return m>0?m+":"+s+"د":x.toFixed(1)+"ث";}
+  window.applyNewSets=function(arr){cur.s=arr;rnd();};
+  function rnd(){
+    var age=+(document.getElementById("age")||{}).value||14,rst=+(document.getElementById("rest")||{}).value||70,mx=Math.round(208-0.7*age),hrr=Math.max(10,mx-rst);
+    var tm={f50:+(document.getElementById("f50")||{}).value||35,f100:+(document.getElementById("f100")||{}).value||76,b50:+(document.getElementById("b50")||{}).value||40,br50:+(document.getElementById("br50")||{}).value||44,fly50:+(document.getElementById("fly50")||{}).value||38,im100:+(document.getElementById("im100")||{}).value||88};
+    var b50=(cur.st==="f100"||cur.st==="im100")?(tm[cur.st]/2):tm[cur.st],ls=document.getElementById("dsLst"),tot=0;ls.innerHTML="";
+    cur.s.forEach(function(o,i){
+      var z=Z[o.z]||Z.EN1,vol=(+o.r||0)*(+o.d||0);tot+=vol;
+      var tSec=b50*(o.d/50)*z.m,hr1=Math.round(rst+hrr*z.a),hr2=Math.round(rst+hrr*z.b);
+      var zo="";Object.keys(Z).forEach(function(k){zo+='<option value="'+k+'"'+(o.z===k?' selected':'')+'>'+k+' ('+Z[k].n+')</option>';});
+      var dv=document.createElement("div");dv.style.cssText="background:#132f4c;border-right:4px solid #06b6d4;border-radius:8px;padding:8px;margin-bottom:6px;font-size:12px";
+      dv.innerHTML='<div style="display:flex;gap:4px;margin-bottom:4px"><input data-i="'+i+'" class="dt" value="'+o.t+'" style="padding:4px;font-size:12px;margin:0"><input type="number" data-i="'+i+'" class="dr" value="'+o.r+'" style="width:50px;padding:4px;text-align:center;margin:0"><select data-i="'+i+'" class="dd" style="width:65px;padding:4px;margin:0"><option value="25"'+(o.d==25?' selected':'')+'>25م</option><option value="50"'+(o.d==50?' selected':'')+'>50م</option><option value="100"'+(o.d==100?' selected':'')+'>100م</option><option value="200"'+(o.d==200?' selected':'')+'>200م</option></select><select data-i="'+i+'" class="dz" style="padding:4px;margin:0">'+zo+'</select></div><div style="background:#071b30;padding:6px;border-radius:6px;color:#e0f2fe">⏱️ المطلوب: <b style="color:#38bdf8">'+fmt(tSec)+'</b> | ⏸️ راحة: <b style="color:#fbbf24">'+z.r+'</b> | ❤️ نبض: <b style="color:#f87171">'+hr1+'-'+hr2+'</b> | 📏 <b>'+vol+'م</b></div>';
+      ls.appendChild(dv);
+    });
+    document.getElementById("dsTot").innerHTML='إجمالي الحصة: <b>'+tot+' متر</b> | Max HR: <b>'+mx+' bpm</b>';
+    ls.querySelectorAll(".dt").forEach(function(e){e.onchange=function(){cur.s[+this.dataset.i].t=this.value;};});
+    ls.querySelectorAll(".dr").forEach(function(e){e.onchange=function(){cur.s[+this.dataset.i].r=+this.value||1;rnd();};});
+    ls.querySelectorAll(".dd").forEach(function(e){e.onchange=function(){cur.s[+this.dataset.i].d=+this.value||50;rnd();};});
+    ls.querySelectorAll(".dz").forEach(function(e){e.onchange=function(){cur.s[+this.dataset.i].z=this.value;rnd();};});
+  }
+  document.getElementById("dsSel").onchange=function(){cur.st=this.value;rnd();};
+  document.getElementById("dsAdd").onclick=function(){cur.s.push({t:"مجموعة",r:4,d:50,z:"EN2"});rnd();};
+  var os=window.show;if(typeof os==="function"){window.show=function(id){os(id);if(id==="page-daily")rnd();};}
+  rnd();
+})();
+</script> 
+<script>
+(function(){
+  var dp=document.getElementById("page-dist");if(!dp)return;
+  var sum=document.getElementById("distSummary");if(!sum||document.getElementById("distWkSel"))return;
+  var PH=["إعداد عام","إعداد عام","إعداد عام","استشفاء","إعداد خاص","إعداد خاص","ذروة الحمل","ما قبل المنافسات","ما قبل المنافسات","تهدئة","تهدئة","البطولة"];
+  var DEF_PCT=[60,70,80,65,85,95,100,90,80,65,50,35];
+  var wr=document.createElement("div");wr.style.cssText="margin-bottom:8px";
+  wr.innerHTML='<label style="font-size:12px;color:#06b6d4;font-weight:bold">📅 اختر الأسبوع من الخطة:</label><select id="distWkSel" style="width:100%;padding:8px;border-radius:8px;background:#071b30;color:#fff;border:1px solid #06b6d4;font-weight:bold;margin-top:4px"></select>';
+  sum.parentNode.insertBefore(wr,sum);
+
+  function getPlanWeeks(){
+    var maxV=+(document.getElementById("maxVol")||{}).value||24000;
+    var rows=document.querySelectorAll("#planTable tr"),list=[];
+    for(var i=0;i<12;i++){
+      var pct=DEF_PCT[i],ph=PH[i];
+      if(rows[i]){
+        var inp=rows[i].querySelector("input");if(inp&&+inp.value>0)pct=+inp.value;
+        var tds=rows[i].querySelectorAll("td");if(tds&&tds[1]&&tds[1].textContent.trim())ph=tds[1].textContent.trim();
+      }
+      list.push({wk:i,phase:ph,pct:pct,vol:Math.round(maxV*(pct/100))});
+    }
+    return list;
+  }
+
+  function fillWkDropdown(){
+    var sel=document.getElementById("distWkSel"),wks=getPlanWeeks(),cur=+(sel.value||0);
+    sel.innerHTML="";
+    wks.forEach(function(w){
+      var o=document.createElement("option");o.value=w.wk;
+      o.textContent="الأسبوع "+(w.wk+1)+" — "+w.phase+" ("+w.pct+"% • "+w.vol.toLocaleString()+" م)";
+      if(w.wk===cur)o.selected=true;sel.appendChild(o);
+    });
+  }
+
+  /* دالة توليد الحصة اليومية تلقائياً حسب الأسبوع والحجم والشدة */
+  function buildAutoWorkout(wkIdx, dayIdx, meters, focus){
+    var m = Math.max(800, Math.round(meters / 50) * 50);
+    var warm = Math.max(200, Math.round((m * 0.20) / 100) * 100);
+    var cool = Math.max(100, Math.round((m * 0.10) / 100) * 100);
+    var rem = Math.max(400, m - warm - cool);
+
+    var mainZ = "EN1", spdZ = "SP1", mainDist = 100, spdDist = 50;
+    if(focus.indexOf("EN2") > -1 || wkIdx >= 4 && wkIdx <= 5){ mainZ = "EN2"; spdZ = "SP1"; }
+    if(focus.indexOf("EN3") > -1 || wkIdx >= 6 && wkIdx <= 8){ mainZ = "EN3"; spdZ = "SP2"; mainDist = 100; }
+    if(focus.indexOf("SP") > -1 || wkIdx >= 9){ mainZ = "SP1"; spdZ = "SP2"; mainDist = 50; spdDist = 25; }
+    if(focus.indexOf("W.P") > -1 || wkIdx === 3){ mainZ = "EN1"; spdZ = "WP"; mainDist = 100; spdDist = 50; }
+    if(focus.indexOf("تكنيك") > -1){ mainZ = "EN1"; spdZ = "EN2"; mainDist = 50; spdDist = 50; }
+
+    var spdVol = Math.round((rem * 0.25) / spdDist) * spdDist;
+    var mainVol = Math.max(mainDist, rem - spdVol);
+    var mainReps = Math.max(1, Math.round(mainVol / mainDist));
+    var spdReps = Math.max(1, Math.round(spdVol / spdDist));
+
+    return [
+      { t:"1. إحماء (Warm-up)", r:Math.max(1, warm/100), d:100, z:"WP" },
+      { t:"2. أساسي ("+focus+")", r:mainReps, d:mainDist, z:mainZ },
+      { t:"3. سرعات / تكنيك", r:spdReps, d:spdDist, z:spdZ },
+      { t:"4. تهدئة (Cool-down)", r:Math.max(1, cool/100), d:100, z:"WP" }
+    ];
+  }
+
+  function applyWorkoutToDaily(wkIdx, dayIdx, meters, focus, phase){
+    var sets = buildAutoWorkout(wkIdx, dayIdx, meters, focus);
+    var dh = document.getElementById("dailyHeader");
+    if(dh) dh.innerHTML = '<b>الأسبوع '+(wkIdx+1)+' ('+phase+') • اليوم '+(dayIdx+1)+'</b><br>التركيز: <b>'+focus+'</b> | الحجم المستهدف: <b>'+meters.toLocaleString()+' متر</b>';
+
+    /* تحديث حاسبة المجموعات الذكية وإعادة حساب الأزمنة والراحة والنبض */
+    if(window.applyNewSets) window.applyNewSets(sets);
+    if(document.getElementById("wWarm")) document.getElementById("wWarm").value = sets[0].r + "x" + sets[0].d + "m @ " + sets[0].z;
+    if(document.getElementById("wMain")) document.getElementById("wMain").value = sets[1].r + "x" + sets[1].d + "m @ " + sets[1].z + " (" + focus + ")";
+    if(document.getElementById("wSpeed")) document.getElementById("wSpeed").value = sets[2].r + "x" + sets[2].d + "m @ " + sets[2].z;
+    if(document.getElementById("wCool")) document.getElementById("wCool").value = sets[3].r + "x" + sets[3].d + "m @ " + sets[3].z;
+  }
+
+  function updateWeekDist(){
+    fillWkDropdown();
+    var wks=getPlanWeeks(),wkIdx=+(document.getElementById("distWkSel").value||0);
+    var wkObj=wks[wkIdx]||wks[0];
+    var sw=(document.getElementById("topSwimmer")?document.getElementById("topSwimmer").textContent:"def").trim();
+    var k="scp_wdist_"+sw+"_w"+wkIdx;
+    var d=null;try{d=JSON.parse(localStorage.getItem(k));}catch(e){}
+    if(!d||!Array.isArray(d.pct)||d.pct.length!==6){
+      d={pct:[18,20,15,20,17,10],focus:["تحمل هوائي (EN1)","عتبة لاكتيكية (EN2)","تكنيك ومهارات","تحمل سرعة (EN3)","سرعات (SP1/SP2)","استشفاء (W.P)"]};
+    }
+    var tb=document.getElementById("distTable");if(!tb)return;
+    tb.innerHTML="";
+    var totP=0,totM=0;
+    for(var i=0;i<6;i++){
+      var p=+d.pct[i]||0,m=Math.round(wkObj.vol*(p/100));
+      totP+=p;totM+=m;
+      var tr=document.createElement("tr");
+      tr.innerHTML='<td><b>يوم '+(i+1)+'</b></td><td><input data-i="'+i+'" class="wfoc" value="'+d.focus[i]+'" style="padding:4px;font-size:11px;margin:0"></td><td><input type="number" data-i="'+i+'" class="wpct" value="'+p+'" style="width:52px;padding:4px;text-align:center;margin:0"></td><td><b>'+m.toLocaleString()+' م</b></td><td><button type="button" data-i="'+i+'" class="wgo" style="background:#db2777;color:#fff;border:0;padding:5px 9px;border-radius:7px;font-size:11px;font-weight:bold;cursor:pointer">الحصة ⬅</button></td>';
+      tb.appendChild(tr);
+    }
+    sum.innerHTML='الأسبوع <b>'+(wkIdx+1)+'</b> ('+wkObj.phase+') • الحجم: <b>'+wkObj.vol.toLocaleString()+' متر</b>';
+    var ok=Math.round(totP)===100;
+    document.getElementById("distTotalBox").innerHTML='الموزع: <b style="color:'+(ok?'#22c55e':'#f59e0b')+'">'+Math.round(totP)+'% ('+totM.toLocaleString()+' م)</b>'+(ok?' ✅':' ⚠️');
+
+    tb.querySelectorAll(".wpct").forEach(function(inp){inp.onchange=function(){d.pct[+this.dataset.i]=+this.value||0;localStorage.setItem(k,JSON.stringify(d));updateWeekDist();};});
+    tb.querySelectorAll(".wfoc").forEach(function(inp){inp.onchange=function(){d.focus[+this.dataset.i]=this.value;localStorage.setItem(k,JSON.stringify(d));};});
+    tb.querySelectorAll(".wgo").forEach(function(btn){btn.onclick=function(){
+      var idx=+this.dataset.i,m=Math.round(wkObj.vol*((+d.pct[idx]||0)/100));
+      if(typeof show==="function")show("page-daily");
+      applyWorkoutToDaily(wkIdx, idx, m, d.focus[idx], wkObj.phase);
+      window.scrollTo(0,0);
+    };});
+  }
+
+  document.getElementById("distWkSel").onchange=updateWeekDist;
+  var eq=document.getElementById("btnEqDist"),wv=document.getElementById("btnWaveDist");
+  if(eq)eq.onclick=function(){var wkIdx=+(document.getElementById("distWkSel").value||0),sw=(document.getElementById("topSwimmer")?document.getElementById("topSwimmer").textContent:"def").trim(),k="scp_wdist_"+sw+"_w"+wkIdx,d=JSON.parse(localStorage.getItem(k)||"{}");d.pct=[17,17,17,17,16,16];d.focus=d.focus||["تحمل هوائي (EN1)","عتبة لاكتيكية (EN2)","تكنيك ومهارات","تحمل سرعة (EN3)","سرعات (SP1/SP2)","استشفاء (W.P)"];localStorage.setItem(k,JSON.stringify(d));updateWeekDist();};
+  if(wv)wv.onclick=function(){var wkIdx=+(document.getElementById("distWkSel").value||0),sw=(document.getElementById("topSwimmer")?document.getElementById("topSwimmer").textContent:"def").trim(),k="scp_wdist_"+sw+"_w"+wkIdx,d=JSON.parse(localStorage.getItem(k)||"{}");d.pct=[18,22,14,22,14,10];d.focus=d.focus||["تحمل هوائي (EN1)","عتبة لاكتيكية (EN2)","تكنيك ومهارات","تحمل سرعة (EN3)","سرعات (SP1/SP2)","استشفاء (W.P)"];localStorage.setItem(k,JSON.stringify(d));updateWeekDist();};
+
+  var os=window.show;
+  if(typeof os==="function"){window.show=function(id){os(id);if(id==="page-dist")updateWeekDist();};}
+  updateWeekDist();
+})();
+</script>
+
+<script>
+(function(){
+  var topBar=document.querySelector(".top");
+  if(!topBar||document.getElementById("coachKeyBtn"))return;
+  var SEC="COACH-MASTER-2026";
+  function genAct(d){
+    var s=d.trim().toUpperCase()+"|"+SEC,h=2166136261;
+    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}
+    var x=(h>>>0).toString(16).toUpperCase().padStart(8,"0");
+    return"ACT-"+x.slice(0,4)+"-"+x.slice(4,8);
+  }
+  var btn=document.createElement("button");
+  btn.id="coachKeyBtn";btn.type="button";btn.className="no-print";
+  btn.textContent="🔑 توليد كود";
+  btn.style.cssText="background:#1e3a5f;color:#38bdf8;border:1px solid #06b6d4;padding:6px 10px;border-radius:16px;font-size:12px;font-weight:bold;cursor:pointer;margin-right:6px";
+  topBar.appendChild(btn);
+
+  var modal=document.createElement("div");
+  modal.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:99998;display:none;align-items:center;justify-content:center;padding:16px";
+  modal.innerHTML='<div style="background:#132f4c;border:1px solid #06b6d4;border-radius:16px;padding:20px;width:100%;max-width:350px;color:#fff;text-align:center"><h3 style="margin-top:0;color:#06b6d4">🔑 مولّد كود التفعيل للمتدربين</h3><input id="mDevIn" placeholder="اكتب كود جهاز المتدرب (SCP-...)" style="width:100%;padding:10px;border-radius:8px;background:#071b30;color:#fff;border:1px solid #334155;text-align:center;margin:6px 0"><input id="mSecIn" type="password" placeholder="كلمة سر الكابتن" style="width:100%;padding:10px;border-radius:8px;background:#071b30;color:#fff;border:1px solid #334155;text-align:center;margin:6px 0"><button type="button" id="mGenBtn" style="width:100%;padding:11px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:bold;margin-top:6px;cursor:pointer">⚡ توليد ونسخ الكود</button><div id="mOutBox" style="margin:10px 0;font-family:monospace;font-size:17px;font-weight:bold;color:#22c55e;user-select:all"></div><button type="button" id="mCloseBtn" style="background:#334155;color:#fff;border:0;padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer">إغلاق</button></div>';
+  document.body.appendChild(modal);
+
+  btn.onclick=function(){modal.style.display="flex";document.getElementById("mDevIn").value="";document.getElementById("mOutBox").textContent="";};
+  document.getElementById("mCloseBtn").onclick=function(){modal.style.display="none";};
+  document.getElementById("mGenBtn").onclick=function(){
+    var d=document.getElementById("mDevIn").value.trim(),p=document.getElementById("mSecIn").value.trim(),out=documeذnt.getElementById("mOutBox");
+    if(p!==SEC){out.style.color="#ef4444";out.textContent="كلمة سر الكابتن غير صحيحة";return;}
+    if(!d){out.style.color="#ef4444";out.textContent="أدخل كود الجهاز أولاً";return;}
+    var code=genAct(d);
+    out.style.color="#22c55e";out.textContent=code+" (تم النسخ ✓)";
+    if(navigator.clipboard)navigator.clipboard.writeText(code).catch(function(){});
+  };
+})();
+</script>
+<script>
+(function(){
+  var homePage = document.getElementById("page-home");
+  if(!homePage || document.getElementById("coachControlCard")) return;
+
+  /* 1. إضافة كارت تحكم المدرب في الصفحة الرئيسية */
+  var card = document.createElement("div");
+  card.id = "coachControlCard";
+  card.className = "card";
+  card.style.cssText = "border:1.5px solid #38bdf8;background:#0a2540;color:#fff";
+  card.innerHTML =
+    '
