@@ -40,6 +40,12 @@ th{background:#071b30;color:var(--accent)}
 .tbl-in{width:55px;padding:4px;text-align:center;margin:0;font-size:12px}
 @media print{body{background:#fff;color:#000}.top,.navbottom,.backbar,.no-print{display:none!important}.page{display:none!important}#page-daily{display:block!important}.card{background:#fff;color:#000;border:1px solid #ccc}.live{background:#f8fafc;color:#000;border:1px solid #000}}
 </style>
+  <link rel="manifest" href="manifest.json">
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js');
+  }
+</script>
 </head>
 <body>
 
